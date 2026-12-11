@@ -140,6 +140,24 @@
   #go { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; flex: none; }
   .logoH { margin: 0; }
   .logo { width: min(520px, 92vw); height: auto; display: block; margin: 0 auto; }
+  #menuBtn {
+    position: fixed; top: .8em; right: .8em; z-index: 30;
+    width: 48px; height: 48px; padding: 0; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  #drawerBg { position: fixed; inset: 0; background: rgba(91,58,74,.35); z-index: 40; }
+  #drawer {
+    position: fixed; top: 0; right: 0; z-index: 50; width: min(320px, 86vw); height: 100dvh;
+    background: #fff7fb; padding: 1.2em; text-align: left; overflow-y: auto;
+    box-shadow: -8px 0 24px rgba(236,72,153,.25);
+  }
+  #drawer h2 { margin-top: 0; }
+  #drawerClose {
+    position: absolute; top: .6em; right: .6em; width: 40px; height: 40px; padding: 0;
+    border-radius: 50%; font-size: 1.3em; line-height: 1;
+  }
+  #drawer .nameRow { justify-content: flex-start; }
+  .loadingText { color: #db2777; font-weight: bold; margin-right: .4em; }
 </style>
 </head>
 <body>
@@ -157,13 +175,21 @@
     <button class="modeBtn" data-mode="learn">学習モード</button>
   </div>
   <img id="saaya" src="saaya.png" alt="SaayaAI">
-  <p class="desc">約91万字の文章でゼロから育てた小さいTransformerです。<br>予防線も説教も知らない、ドクダミじゃないAI。あなたのブラウザの中で動いています。</p>
-  <div class="nameRow">
-    <label for="aiName">この子の名前</label>
-    <input type="text" id="aiName" maxlength="20" placeholder="名前をつけてあげてね">
-    <button id="nameBtn">決定</button>
-    <span id="nameShow"></span>
+  <button id="menuBtn" aria-label="設定メニュー" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div id="drawer" hidden>
+    <button id="drawerClose" aria-label="閉じる">×</button>
+    <h2>設定</h2>
+    <p class="desc">約91万字の文章でゼロから育てた小さいTransformerです。予防線も説教も知らない、ドクダミじゃないAI。あなたのブラウザの中で動いています。</p>
+    <div class="nameRow">
+      <label for="aiName">この子の名前</label>
+      <input type="text" id="aiName" maxlength="20" placeholder="名前をつけてあげてね">
+      <button id="nameBtn">決定</button>
+      <span id="nameShow"></span>
+    </div>
   </div>
+  <div id="drawerBg" hidden></div>
 </header>
 <main>
   <div id="chatArea">
@@ -222,6 +248,14 @@ document.querySelectorAll('.modeBtn').forEach(b =>
     mode = b.dataset.mode;
     localStorage.setItem('tiny-ai-mode', mode);
     refreshMode();
+const setDrawer = open => {
+  $('drawer').hidden = !open;
+  $('drawerBg').hidden = !open;
+  $('menuBtn').setAttribute('aria-expanded', String(open));
+};
+$('menuBtn').addEventListener('click', () => setDrawer(true));
+$('drawerClose').addEventListener('click', () => setDrawer(false));
+$('drawerBg').addEventListener('click', () => setDrawer(false));
   }));
 refreshMode();
 async function init() {
@@ -262,7 +296,7 @@ async function generate(prompt, maxNew = 200) {
   chat.appendChild(userMsg);
   const aiMsg = document.createElement('div');
   aiMsg.className = 'msg ai';
-  aiMsg.innerHTML = '<img class="avatar" src="saaya.png" alt=""><div class="bubble"><span class="typing"><span></span><span></span><span></span></span></div>';
+  aiMsg.innerHTML = '<img class="avatar" src="saaya.png" alt=""><div class="bubble"><span class="loadingText">考え中</span><span class="typing"><span></span><span></span><span></span></span></div>';
   chat.appendChild(aiMsg);
   const out = aiMsg.querySelector('.bubble');
   aiMsg.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -279,25 +313,33 @@ async function generate(prompt, maxNew = 200) {
     ids.push(next);
     if (!started) { out.textContent = ''; started = true; }
     out.textContent += itos[next];
+    if (n % 4 === 3) await new Promise(r => requestAnimationFrame(r));
   }
   $('saaya').classList.remove('talking');
 }
+const sendQueue = [];
+let generating = false;
 async function talk() {
-  const btn = $('go');
-  if (btn.disabled) return;
-  btn.disabled = true;
-  const text = $('prompt').value.trim() || 'こんにちは';
+  const text = $('prompt').value.trim();
+  if (!text) return;
   $('prompt').value = '';
   $('prompt').style.height = 'auto';
-  try { await generate(text); }
-  catch (e) {
-    const m = document.createElement('div');
-    m.className = 'msg ai';
-    m.innerHTML = '<img class="avatar" src="saaya.png" alt=""><div class="bubble"></div>';
-    m.querySelector('.bubble').textContent = 'エラー: ' + e.message;
-    $('chat').appendChild(m);
+  sendQueue.push(text);
+  if (generating) return;
+  generating = true;
+  while (!session) await new Promise(r => setTimeout(r, 300));
+  while (sendQueue.length) {
+    const next = sendQueue.shift();
+    try { await generate(next); }
+    catch (e) {
+      const m = document.createElement('div');
+      m.className = 'msg ai';
+      m.innerHTML = '<img class="avatar" src="saaya.png" alt=""><div class="bubble"></div>';
+      m.querySelector('.bubble').textContent = 'エラー: ' + e.message;
+      $('chat').appendChild(m);
+    }
   }
-  btn.disabled = false;
+  generating = false;
 }
 $('go').addEventListener('click', talk);
 // Enterは改行。送信は送信ボタンから。
