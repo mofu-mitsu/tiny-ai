@@ -218,6 +218,26 @@
   <p class="note">生成は文字単位。文の続きを書くAIなので、質問に答えるというより「続きを紡ぐ」感じです。</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+  <button id="menuBtn" aria-label="設定メニュー" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div id="drawer" hidden>
+    <button id="drawerClose" aria-label="閉じる">×</button>
+    <h2>設定</h2>
+    <div class="nameRow">
+      <label for="userName">あなたの名前</label>
+      <input type="text" id="userName" maxlength="20" placeholder="あなた">
+      <button id="userNameBtn">決定</button>
+      <span id="userNameShow"></span>
+    </div>
+    <div class="nameRow">
+      <label for="aiName">この子の名前</label>
+      <input type="text" id="aiName" maxlength="20" placeholder="名前をつけてあげてね">
+      <button id="nameBtn">決定</button>
+      <span id="nameShow"></span>
+    </div>
+  </div>
+  <div id="drawerBg" hidden></div>
 <script>
 let session = null, stoi = {}, itos = [];
 const BLOCK = 256;
@@ -418,25 +438,5 @@ refreshName();
 refreshTaught();
 init().catch(e => $('out').textContent = '読み込みエラー: ' + e.message);
 </script>
-  <button id="menuBtn" aria-label="設定メニュー" aria-expanded="false">
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-  </button>
-  <div id="drawer" hidden>
-    <button id="drawerClose" aria-label="閉じる">×</button>
-    <h2>設定</h2>
-    <div class="nameRow">
-      <label for="userName">あなたの名前</label>
-      <input type="text" id="userName" maxlength="20" placeholder="あなた">
-      <button id="userNameBtn">決定</button>
-      <span id="userNameShow"></span>
-    </div>
-    <div class="nameRow">
-      <label for="aiName">この子の名前</label>
-      <input type="text" id="aiName" maxlength="20" placeholder="名前をつけてあげてね">
-      <button id="nameBtn">決定</button>
-      <span id="nameShow"></span>
-    </div>
-  </div>
-  <div id="drawerBg" hidden></div>
 </body>
 </html>
