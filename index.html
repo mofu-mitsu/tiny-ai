@@ -12,11 +12,43 @@
 <link rel="icon" type="image/png" href="favicon.png">
 
 <style>
-  body { font-family: sans-serif; max-width: 640px; margin: 2em auto; padding: 0 1em; line-height: 1.7; }
-  #out { white-space: pre-wrap; border: 1px solid #ccc; border-radius: 8px; padding: 1em; min-height: 8em; }
-  input[type=text] { width: 70%; padding: .5em; font-size: 1em; }
-  button { padding: .5em 1.2em; font-size: 1em; }
-  .note { color: #666; font-size: .9em; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", sans-serif;
+    max-width: 680px; margin: 0 auto; padding: 1.5em 1em 3em; line-height: 1.7;
+    color: #5b3a4a; text-align: center;
+    background: linear-gradient(180deg, #fdf2f8 0%, #fce7f3 45%, #ede9fe 100%);
+    min-height: 100vh;
+  }
+  h1 {
+    font-size: 2.6em; margin: .2em 0 0; letter-spacing: .04em;
+    background: linear-gradient(90deg, #ec4899, #a855f7);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  h2, h3 { color: #db2777; margin-top: 1.6em; }
+  #out {
+    white-space: pre-wrap; text-align: left;
+    background: #fff; border: 3px solid #f9a8d4; border-radius: 20px;
+    padding: 1em 1.2em; min-height: 8em; margin-top: 1em;
+    box-shadow: 0 6px 20px rgba(236,72,153,.15);
+  }
+  input[type=text] {
+    padding: .55em .9em; font-size: 1em; font-family: inherit;
+    border: 2px solid #f9a8d4; border-radius: 999px; background: #fff;
+    color: #5b3a4a; outline: none; max-width: 100%;
+  }
+  input[type=text]:focus { border-color: #ec4899; box-shadow: 0 0 0 3px rgba(236,72,153,.2); }
+  #prompt { width: 65%; }
+  button {
+    padding: .55em 1.4em; font-size: 1em; font-family: inherit; font-weight: bold;
+    color: #fff; background: linear-gradient(90deg, #f472b6, #ec4899);
+    border: none; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(236,72,153,.35);
+    transition: transform .15s, box-shadow .15s;
+  }
+  button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(236,72,153,.45); }
+  button:disabled { background: #e5c3d4; box-shadow: none; cursor: wait; }
+  .note { color: #9d6b82; font-size: .9em; }
   #saaya { max-width: 280px; width: 100%; transform-origin: 50% 90%;
            animation: idle 3s ease-in-out infinite; }
   #saaya.talking { animation: talking .45s ease-in-out infinite; }
@@ -27,6 +59,11 @@
   @keyframes talking {
     0%,100% { transform: translateY(0) rotate(-2deg) scale(1); }
     50% { transform: translateY(-8px) rotate(2deg) scale(1.02); }
+  }
+  @media (max-width: 480px) {
+    h1 { font-size: 2em; }
+    #prompt { width: 58%; }
+    input[type=text] { margin-bottom: .4em; }
   }
 </style>
 </head>
