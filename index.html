@@ -138,6 +138,8 @@
   }
   .talkBar { border-radius: 24px; align-items: flex-end; }
   #go { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; flex: none; }
+  .logoH { margin: 0; }
+  .logo { width: min(520px, 92vw); height: auto; display: block; margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -149,8 +151,7 @@
 <svg class="star s3" viewBox="0 0 100 100"><path d="M50 5 L61 38 L96 38 L68 59 L78 93 L50 72 L22 93 L32 59 L4 38 L39 38 Z" fill="#ddd6fe"/></svg>
 </div>
 <header>
-  <h1>SaayaAI</h1>
-  <p class="sub">みんなで育てるAI</p>
+  <h1 class="logoH"><img class="logo" src="logo.png" alt="SaayaAI 〜みんなで育てるAI〜"></h1>
   <div class="modes" role="tablist" aria-label="モード">
     <button class="modeBtn" data-mode="chat">チャットモード</button>
     <button class="modeBtn" data-mode="learn">学習モード</button>
