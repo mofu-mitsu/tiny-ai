@@ -248,6 +248,8 @@ document.querySelectorAll('.modeBtn').forEach(b =>
     mode = b.dataset.mode;
     localStorage.setItem('tiny-ai-mode', mode);
     refreshMode();
+  }));
+refreshMode();
 const setDrawer = open => {
   $('drawer').hidden = !open;
   $('drawerBg').hidden = !open;
@@ -256,8 +258,7 @@ const setDrawer = open => {
 $('menuBtn').addEventListener('click', () => setDrawer(true));
 $('drawerClose').addEventListener('click', () => setDrawer(false));
 $('drawerBg').addEventListener('click', () => setDrawer(false));
-  }));
-refreshMode();
+
 async function init() {
   const vocab = await (await fetch('vocab.json')).json();
   itos = Array.isArray(vocab) ? vocab : vocab.chars;
