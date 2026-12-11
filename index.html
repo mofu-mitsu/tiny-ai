@@ -72,7 +72,7 @@ const BLOCK = 256;
 const GAS_URL = ''; // 教材箱GASのURL（デプロイ後に設定）
 async function init() {
   const vocab = await (await fetch('vocab.json')).json();
-  itos = vocab.chars;
+  itos = Array.isArray(vocab) ? vocab : vocab.chars;
   itos.forEach((c, i) => stoi[c] = i);
   session = await ort.InferenceSession.create('model.onnx');
   document.getElementById('out').textContent = '準備できました。話しかけてみてね。';
