@@ -78,6 +78,30 @@
     50% { translate: 0 -10px; }
   }
   body > *:not(.deco) { position: relative; z-index: 1; }
+  .sub { font-weight: bold; color: #db2777; margin: 0; }
+  .desc { font-size: .95em; }
+  .nameRow { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; justify-content: center; margin: 1em 0; }
+  .nameRow label { font-weight: bold; color: #db2777; }
+  .nameRow input { flex: 1 1 180px; max-width: 260px; }
+  main { text-align: left; }
+  .talkBar {
+    position: sticky; bottom: .8em; display: flex; gap: .5em; margin-top: 1em;
+    background: rgba(255,255,255,.85); backdrop-filter: blur(6px);
+    padding: .6em; border-radius: 999px; border: 2px solid #f9a8d4;
+    box-shadow: 0 8px 24px rgba(236,72,153,.25);
+  }
+  .talkBar input { flex: 1; border: none; box-shadow: none; }
+  .talkBar input:focus { box-shadow: none; }
+  .talkBar button { white-space: nowrap; }
+  .card {
+    background: rgba(255,255,255,.75); border: 2px solid #fbcfe8;
+    border-radius: 20px; padding: .9em 1.1em; margin-top: 1em;
+  }
+  .card summary { font-weight: bold; color: #db2777; cursor: pointer; font-size: 1.05em; }
+  .row { display: flex; flex-wrap: wrap; gap: .5em; margin-top: .6em; }
+  .row input { flex: 1 1 160px; }
+  button { min-height: 44px; }
+  input[type=text] { min-height: 44px; }
 </style>
 </head>
 <body>
@@ -88,53 +112,65 @@
 <svg class="star s2" viewBox="0 0 100 100"><path d="M50 5 L61 38 L96 38 L68 59 L78 93 L50 72 L22 93 L32 59 L4 38 L39 38 Z" fill="#fbcfe8"/></svg>
 <svg class="star s3" viewBox="0 0 100 100"><path d="M50 5 L61 38 L96 38 L68 59 L78 93 L50 72 L22 93 L32 59 L4 38 L39 38 Z" fill="#ddd6fe"/></svg>
 </div>
-
-<h1>SaayaAI</h1>
-<p><strong>みんなで育てるAI</strong></p>
-<p><img id="saaya" src="saaya.png" alt="SaayaAI"></p>
-<p>約91万字の文章でゼロから育てた小さいTransformerです。
-予防線も説教も知らない、ドクダミじゃないAI。あなたのブラウザの中で動いています。</p>
-<p>この子の名前：<input type="text" id="aiName" maxlength="20" placeholder="名前をつけてあげてね">
-<button id="nameBtn">決定</button> <span id="nameShow"></span></p>
-<p>
-  <input type="text" id="prompt" value="こんにちは" maxlength="50">
-  <button id="go" disabled>話しかける</button>
-</p>
-<div id="out">モデルを読み込んでいます…</div>
-<h2>言葉を教える</h2>
-<p>教えた言葉は、このブラウザではすぐに使われます。あわせて「教材箱」へ送られ、
-確認したものは次回の学習で本当に覚えます。</p>
-<p>
-  <input type="text" id="teach" placeholder="例：ねこはまるい。まるいねこはかわいい。" maxlength="200">
-  <button id="teachBtn">教える</button>
-</p>
-<p class="note" id="taughtList"></p>
-<h3>言葉の意味を教える</h3>
-<p>
-  <input type="text" id="teachWord" placeholder="言葉（例：ねこ）" maxlength="50">
-  <input type="text" id="teachMean" placeholder="意味（例：まるい動物）" maxlength="100">
-  <button id="teachMeanBtn">教える</button>
-</p>
-<h3>返し方を教える</h3>
-<p>「こう言われたら、こう返す」も教えられます。</p>
-<p>
-  <input type="text" id="teachQ" placeholder="言われたら（例：こんにちは）" maxlength="100">
-  <input type="text" id="teachA" placeholder="こう返す（例：こんにちは！）" maxlength="100">
-  <button id="teachPairBtn">教える</button>
-</p>
-<p class="note">生成は文字単位。文の続きを書くAIなので、質問に答えるというより「続きを紡ぐ」感じです。</p>
+<header>
+  <h1>SaayaAI</h1>
+  <p class="sub">みんなで育てるAI</p>
+  <img id="saaya" src="saaya.png" alt="SaayaAI">
+  <p class="desc">約91万字の文章でゼロから育てた小さいTransformerです。<br>予防線も説教も知らない、ドクダミじゃないAI。あなたのブラウザの中で動いています。</p>
+  <div class="nameRow">
+    <label for="aiName">この子の名前</label>
+    <input type="text" id="aiName" maxlength="20" placeholder="名前をつけてあげてね">
+    <button id="nameBtn">決定</button>
+    <span id="nameShow"></span>
+  </div>
+</header>
+<main>
+  <div id="out">モデルを読み込んでいます…</div>
+  <div class="talkBar">
+    <input type="text" id="prompt" value="こんにちは" maxlength="50" enterkeyhint="send">
+    <button id="go" disabled>話しかける</button>
+  </div>
+  <details class="card">
+    <summary>言葉を教える</summary>
+    <p>教えた言葉は、このブラウザではすぐに使われます。あわせて「教材箱」へ送られ、確認したものは次回の学習で本当に覚えます。</p>
+    <div class="row">
+      <input type="text" id="teach" placeholder="例：ねこはまるい。まるいねこはかわいい。" maxlength="200">
+      <button id="teachBtn">教える</button>
+    </div>
+    <p class="note" id="taughtList"></p>
+  </details>
+  <details class="card">
+    <summary>言葉の意味を教える</summary>
+    <div class="row">
+      <input type="text" id="teachWord" placeholder="言葉（例：ねこ）" maxlength="50">
+      <input type="text" id="teachMean" placeholder="意味（例：まるい動物）" maxlength="100">
+      <button id="teachMeanBtn">教える</button>
+    </div>
+  </details>
+  <details class="card">
+    <summary>返し方を教える</summary>
+    <p>「こう言われたら、こう返す」も教えられます。</p>
+    <div class="row">
+      <input type="text" id="teachQ" placeholder="言われたら（例：こんにちは）" maxlength="100">
+      <input type="text" id="teachA" placeholder="こう返す（例：こんにちは！）" maxlength="100">
+      <button id="teachPairBtn">教える</button>
+    </div>
+  </details>
+  <p class="note">生成は文字単位。文の続きを書くAIなので、質問に答えるというより「続きを紡ぐ」感じです。</p>
+</main>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
 <script>
 let session = null, stoi = {}, itos = [];
 const BLOCK = 256;
 const GAS_URL = ''; // 教材箱GASのURL（デプロイ後に設定）
+const $ = id => document.getElementById(id);
 async function init() {
   const vocab = await (await fetch('vocab.json')).json();
   itos = Array.isArray(vocab) ? vocab : vocab.chars;
   itos.forEach((c, i) => stoi[c] = i);
   session = await ort.InferenceSession.create('model.onnx');
-  document.getElementById('out').textContent = '準備できました。話しかけてみてね。';
-  document.getElementById('go').disabled = false;
+  $('out').textContent = '準備できました。話しかけてみてね。';
+  $('go').disabled = false;
 }
 function sample(logits, recent, temperature = 0.9, repPenalty = 1.3) {
   const v = logits.length;
@@ -158,201 +194,81 @@ async function generate(prompt, maxNew = 200) {
   const context = (taught ? taught + '\n' : '') + prompt;
   let ids = [...context].filter(c => c in stoi).map(c => stoi[c]);
   if (!ids.length) ids = [stoi['こ'] ?? 0];
-  const out = document.getElementById('out');
+  const out = $('out');
   out.textContent = prompt;
-  document.getElementById('saaya').classList.add('talking');
+  $('saaya').classList.add('talking');
   for (let n = 0; n < maxNew; n++) {
     const ctx = ids.slice(-BLOCK);
     const input = new ort.Tensor('int64', BigInt64Array.from(ctx.map(BigInt)), [1, ctx.length]);
     const res = await session.run({ idx: input });
-    const logits = res.logits.data; // [1, T, V]
+    const logits = res.logits.data;
     const V = itos.length;
     const last = logits.slice((ctx.length - 1) * V, ctx.length * V);
     const next = sample(last, ids.slice(-40));
     ids.push(next);
     out.textContent += itos[next];
   }
-  document.getElementById('saaya').classList.remove('talking');
+  $('saaya').classList.remove('talking');
 }
-document.getElementById('go').addEventListener('click', async () => {
-  const btn = document.getElementById('go');
+async function talk() {
+  const btn = $('go');
+  if (btn.disabled) return;
   btn.disabled = true;
-  try { await generate(document.getElementById('prompt').value || 'こんにちは'); }
-  catch (e) { document.getElementById('out').textContent = 'エラー: ' + e.message; }
+  try { await generate($('prompt').value || 'こんにちは'); }
+  catch (e) { $('out').textContent = 'エラー: ' + e.message; }
   btn.disabled = false;
-});
+}
+$('go').addEventListener('click', talk);
+$('prompt').addEventListener('keydown', e => { if (e.key === 'Enter') talk(); });
 function refreshTaught() {
   const t = taughtText();
-  document.getElementById('taughtList').textContent =
-    t ? '教えた言葉：' + t.split('\n').join(' ／ ') : '';
+  $('taughtList').textContent = t ? '教えた言葉：' + t.split('\n').join(' ／ ') : '';
 }
-document.getElementById('teachBtn').addEventListener('click', async () => {
-  const input = document.getElementById('teach');
-  const text = input.value.trim();
-  if (!text) return;
+async function teach(text) {
   const list = JSON.parse(localStorage.getItem('tiny-ai-taught') || '[]');
   list.push(text);
   localStorage.setItem('tiny-ai-taught', JSON.stringify(list.slice(-20)));
-  input.value = '';
-  document.getElementById('teachMeanBtn').addEventListener('click', async () => {
-  const w = document.getElementById('teachWord').value.trim();
-  const m = document.getElementById('teachMean').value.trim();
-  if (!w || !m) return;
-  const text = w + 'とは、' + m + 'のこと。';
-  const list = JSON.parse(localStorage.getItem('tiny-ai-taught') || '[]');
-  list.push(text);
-  localStorage.setItem('tiny-ai-taught', JSON.stringify(list.slice(-20)));
-  document.getElementById('teachWord').value = '';
-  document.getElementById('teachMean').value = '';
   refreshTaught();
-  if (GAS_URL) {
-    try {
-      await fetch(GAS_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: JSON.stringify({ text }) });
-    } catch (e) {}
-  }
-});
-document.getElementById('teachPairBtn').addEventListener('click', async () => {
-  const q = document.getElementById('teachQ').value.trim();
-  const a = document.getElementById('teachA').value.trim();
-  if (!q || !a) return;
-  const text = '「' + q + '」\n「' + a + '」';
-  const list = JSON.parse(localStorage.getItem('tiny-ai-taught') || '[]');
-  list.push(text);
-  localStorage.setItem('tiny-ai-taught', JSON.stringify(list.slice(-20)));
-  document.getElementById('teachQ').value = '';
-  document.getElementById('teachA').value = '';
-  refreshTaught();
-  if (GAS_URL) {
-    try {
-      await fetch(GAS_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: JSON.stringify({ text }) });
-    } catch (e) {}
-  }
-});
-function refreshName() {
-  const n = localStorage.getItem('tiny-ai-name') || '';
-  document.getElementById('nameShow').textContent = n ? '「' + n + '」' : '';
-  if (n) document.getElementById('aiName').value = n;
-}
-document.getElementById('nameBtn').addEventListener('click', () => {
-  localStorage.setItem('tiny-ai-name', document.getElementById('aiName').value.trim());
-  // まばたき: 2.5〜5秒ごとに一瞬目を閉じる（たまに長め・二回連続）
-(function blink() {
-  const img = document.getElementById('saaya');
-  const wait = 2500 + Math.random() * 2500;
-  setTimeout(() => {
-    img.src = 'saaya-blink.png';
-    const closeTime = Math.random() < 0.15 ? 600 : 160;
-    setTimeout(() => {
-      img.src = 'saaya.png';
-      if (Math.random() < 0.2) {
-        setTimeout(() => {
-          img.src = 'saaya-blink.png';
-          setTimeout(() => { img.src = 'saaya.png'; blink(); }, 160);
-        }, 220);
-      } else blink();
-    }, closeTime);
-  }, wait);
-})();
-new Image().src = 'saaya-blink.png'; // 先読み
-refreshName();
-});
-// まばたき: 2.5〜5秒ごとに一瞬目を閉じる（たまに長め・二回連続）
-(function blink() {
-  const img = document.getElementById('saaya');
-  const wait = 2500 + Math.random() * 2500;
-  setTimeout(() => {
-    img.src = 'saaya-blink.png';
-    const closeTime = Math.random() < 0.15 ? 600 : 160;
-    setTimeout(() => {
-      img.src = 'saaya.png';
-      if (Math.random() < 0.2) {
-        setTimeout(() => {
-          img.src = 'saaya-blink.png';
-          setTimeout(() => { img.src = 'saaya.png'; blink(); }, 160);
-        }, 220);
-      } else blink();
-    }, closeTime);
-  }, wait);
-})();
-new Image().src = 'saaya-blink.png'; // 先読み
-refreshName();
-refreshTaught();
   if (GAS_URL) {
     try {
       await fetch(GAS_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
         body: JSON.stringify({ text }) });
     } catch (e) { /* 教材箱送信失敗はその場学習だけ有効 */ }
   }
+}
+$('teachBtn').addEventListener('click', async () => {
+  const text = $('teach').value.trim();
+  if (!text) return;
+  $('teach').value = '';
+  await teach(text);
 });
-document.getElementById('teachMeanBtn').addEventListener('click', async () => {
-  const w = document.getElementById('teachWord').value.trim();
-  const m = document.getElementById('teachMean').value.trim();
+$('teachMeanBtn').addEventListener('click', async () => {
+  const w = $('teachWord').value.trim();
+  const m = $('teachMean').value.trim();
   if (!w || !m) return;
-  const text = w + 'とは、' + m + 'のこと。';
-  const list = JSON.parse(localStorage.getItem('tiny-ai-taught') || '[]');
-  list.push(text);
-  localStorage.setItem('tiny-ai-taught', JSON.stringify(list.slice(-20)));
-  document.getElementById('teachWord').value = '';
-  document.getElementById('teachMean').value = '';
-  refreshTaught();
-  if (GAS_URL) {
-    try {
-      await fetch(GAS_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: JSON.stringify({ text }) });
-    } catch (e) {}
-  }
+  $('teachWord').value = ''; $('teachMean').value = '';
+  await teach(w + 'とは、' + m + 'のこと。');
 });
-document.getElementById('teachPairBtn').addEventListener('click', async () => {
-  const q = document.getElementById('teachQ').value.trim();
-  const a = document.getElementById('teachA').value.trim();
+$('teachPairBtn').addEventListener('click', async () => {
+  const q = $('teachQ').value.trim();
+  const a = $('teachA').value.trim();
   if (!q || !a) return;
-  const text = '「' + q + '」\n「' + a + '」';
-  const list = JSON.parse(localStorage.getItem('tiny-ai-taught') || '[]');
-  list.push(text);
-  localStorage.setItem('tiny-ai-taught', JSON.stringify(list.slice(-20)));
-  document.getElementById('teachQ').value = '';
-  document.getElementById('teachA').value = '';
-  refreshTaught();
-  if (GAS_URL) {
-    try {
-      await fetch(GAS_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: JSON.stringify({ text }) });
-    } catch (e) {}
-  }
+  $('teachQ').value = ''; $('teachA').value = '';
+  await teach('「' + q + '」\n「' + a + '」');
 });
 function refreshName() {
-  const n = localStorage.getItem('tiny-ai-name') || '';
-  document.getElementById('nameShow').textContent = n ? '「' + n + '」' : '';
-  if (n) document.getElementById('aiName').value = n;
+  const name = localStorage.getItem('tiny-ai-name') || '';
+  $('nameShow').textContent = name ? '名前：' + name : '';
+  if (name) $('aiName').value = name;
 }
-document.getElementById('nameBtn').addEventListener('click', () => {
-  localStorage.setItem('tiny-ai-name', document.getElementById('aiName').value.trim());
-  // まばたき: 2.5〜5秒ごとに一瞬目を閉じる（たまに長め・二回連続）
-(function blink() {
-  const img = document.getElementById('saaya');
-  const wait = 2500 + Math.random() * 2500;
-  setTimeout(() => {
-    img.src = 'saaya-blink.png';
-    const closeTime = Math.random() < 0.15 ? 600 : 160;
-    setTimeout(() => {
-      img.src = 'saaya.png';
-      if (Math.random() < 0.2) {
-        setTimeout(() => {
-          img.src = 'saaya-blink.png';
-          setTimeout(() => { img.src = 'saaya.png'; blink(); }, 160);
-        }, 220);
-      } else blink();
-    }, closeTime);
-  }, wait);
-})();
-new Image().src = 'saaya-blink.png'; // 先読み
-refreshName();
+$('nameBtn').addEventListener('click', () => {
+  const name = $('aiName').value.trim();
+  if (name) localStorage.setItem('tiny-ai-name', name);
+  refreshName();
 });
 // まばたき: 2.5〜5秒ごとに一瞬目を閉じる（たまに長め・二回連続）
 (function blink() {
-  const img = document.getElementById('saaya');
+  const img = $('saaya');
   const wait = 2500 + Math.random() * 2500;
   setTimeout(() => {
     img.src = 'saaya-blink.png';
@@ -368,10 +284,10 @@ refreshName();
     }, closeTime);
   }, wait);
 })();
-new Image().src = 'saaya-blink.png'; // 先読み
+new Image().src = 'saaya-blink.png';
 refreshName();
 refreshTaught();
-init().catch(e => document.getElementById('out').textContent = '読み込みエラー: ' + e.message);
+init().catch(e => $('out').textContent = '読み込みエラー: ' + e.message);
 </script>
 </body>
 </html>
