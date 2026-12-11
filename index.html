@@ -124,6 +124,12 @@
     0%, 60%, 100% { opacity: .25; transform: translateY(0); }
     30% { opacity: 1; transform: translateY(-3px); }
   }
+  .modes { display: flex; gap: .5em; justify-content: center; margin: .8em 0 .2em; }
+  .modeBtn {
+    background: #fff; color: #db2777; border: 2px solid #f9a8d4;
+    box-shadow: none; min-height: 40px; padding: .4em 1.2em;
+  }
+  .modeBtn.active { background: linear-gradient(90deg, #f472b6, #ec4899); color: #fff; border-color: transparent; }
 </style>
 </head>
 <body>
@@ -137,6 +143,11 @@
 <header>
   <h1>SaayaAI</h1>
   <p class="sub">みんなで育てるAI</p>
+  <div class="modes" role="tablist" aria-label="モード">
+    <button class="modeBtn" data-mode="chat">雑談</button>
+    <button class="modeBtn" data-mode="type">類型の話</button>
+    <button class="modeBtn" data-mode="free">自由</button>
+  </div>
   <img id="saaya" src="saaya.png" alt="SaayaAI">
   <p class="desc">約91万字の文章でゼロから育てた小さいTransformerです。<br>予防線も説教も知らない、ドクダミじゃないAI。あなたのブラウザの中で動いています。</p>
   <div class="nameRow">
@@ -186,6 +197,23 @@ let session = null, stoi = {}, itos = [];
 const BLOCK = 256;
 const GAS_URL = ''; // 教材箱GASのURL（デプロイ後に設定）
 const $ = id => document.getElementById(id);
+const MODES = {
+  chat: { prefix: '今日はいい天気だね。\n', temperature: 0.85 },
+  type: { prefix: 'ソシオニクスとMBTIの話をしよう。\n', temperature: 0.9 },
+  free: { prefix: '', temperature: 1.1 },
+};
+let mode = localStorage.getItem('tiny-ai-mode') || 'chat';
+function refreshMode() {
+  document.querySelectorAll('.modeBtn').forEach(b =>
+    b.classList.toggle('active', b.dataset.mode === mode));
+}
+document.querySelectorAll('.modeBtn').forEach(b =>
+  b.addEventListener('click', () => {
+    mode = b.dataset.mode;
+    localStorage.setItem('tiny-ai-mode', mode);
+    refreshMode();
+  }));
+refreshMode();
 async function init() {
   const vocab = await (await fetch('vocab.json')).json();
   itos = Array.isArray(vocab) ? vocab : vocab.chars;
@@ -213,7 +241,7 @@ function taughtText() {
 }
 async function generate(prompt, maxNew = 200) {
   const taught = taughtText();
-  const context = (taught ? taught + '\n' : '') + prompt;
+  const context = MODES[mode].prefix + (taught ? taught + '\n' : '') + prompt;
   let ids = [...context].filter(c => c in stoi).map(c => stoi[c]);
   if (!ids.length) ids = [stoi['こ'] ?? 0];
   const chat = $('chat');
@@ -237,7 +265,7 @@ async function generate(prompt, maxNew = 200) {
     const logits = res.logits.data;
     const V = itos.length;
     const last = logits.slice((ctx.length - 1) * V, ctx.length * V);
-    const next = sample(last, ids.slice(-40));
+    const next = sample(last, ids.slice(-40), MODES[mode].temperature);
     ids.push(next);
     if (!started) { out.textContent = ''; started = true; }
     out.textContent += itos[next];
