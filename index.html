@@ -175,21 +175,7 @@
     <button class="modeBtn" data-mode="learn">学習モード</button>
   </div>
   <img id="saaya" src="saaya.png" alt="SaayaAI">
-  <button id="menuBtn" aria-label="設定メニュー" aria-expanded="false">
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-  </button>
-  <div id="drawer" hidden>
-    <button id="drawerClose" aria-label="閉じる">×</button>
-    <h2>設定</h2>
-    <p class="desc">約91万字の文章でゼロから育てた小さいTransformerです。予防線も説教も知らない、ドクダミじゃないAI。あなたのブラウザの中で動いています。</p>
-    <div class="nameRow">
-      <label for="aiName">この子の名前</label>
-      <input type="text" id="aiName" maxlength="20" placeholder="名前をつけてあげてね">
-      <button id="nameBtn">決定</button>
-      <span id="nameShow"></span>
-    </div>
-  </div>
-  <div id="drawerBg" hidden></div>
+  <p class="desc">約91万字の文章でゼロから育てた小さいTransformerです。予防線も説教も知らない、ドクダミじゃないAI。あなたのブラウザの中で動いています。</p>
 </header>
 <main>
   <div id="chatArea">
@@ -258,6 +244,16 @@ const setDrawer = open => {
 $('menuBtn').addEventListener('click', () => setDrawer(true));
 $('drawerClose').addEventListener('click', () => setDrawer(false));
 $('drawerBg').addEventListener('click', () => setDrawer(false));
+const showUserName = () => {
+  const n = localStorage.getItem('tiny-ai-user-name') || '';
+  $('userName').value = n;
+  $('userNameShow').textContent = '名前：' + (n || 'あなた');
+};
+$('userNameBtn').addEventListener('click', () => {
+  localStorage.setItem('tiny-ai-user-name', $('userName').value.trim());
+  showUserName();
+});
+showUserName();
 
 async function init() {
   const vocab = await (await fetch('vocab.json')).json();
@@ -286,7 +282,8 @@ function taughtText() {
 }
 async function generate(prompt, maxNew = 200) {
   const taught = taughtText();
-  const context = (taught ? taught + '\n' : '') + prompt;
+  const userName = localStorage.getItem('tiny-ai-user-name') || 'あなた';
+  const context = (taught ? taught + '\n' : '') + userName + '「' + prompt + '」\n';
   let ids = [...context].filter(c => c in stoi).map(c => stoi[c]);
   if (!ids.length) ids = [stoi['こ'] ?? 0];
   const chat = $('chat');
@@ -418,5 +415,25 @@ refreshName();
 refreshTaught();
 init().catch(e => $('out').textContent = '読み込みエラー: ' + e.message);
 </script>
+  <button id="menuBtn" aria-label="設定メニュー" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div id="drawer" hidden>
+    <button id="drawerClose" aria-label="閉じる">×</button>
+    <h2>設定</h2>
+    <div class="nameRow">
+      <label for="userName">あなたの名前</label>
+      <input type="text" id="userName" maxlength="20" placeholder="あなた">
+      <button id="userNameBtn">決定</button>
+      <span id="userNameShow"></span>
+    </div>
+    <div class="nameRow">
+      <label for="aiName">この子の名前</label>
+      <input type="text" id="aiName" maxlength="20" placeholder="名前をつけてあげてね">
+      <button id="nameBtn">決定</button>
+      <span id="nameShow"></span>
+    </div>
+  </div>
+  <div id="drawerBg" hidden></div>
 </body>
 </html>
