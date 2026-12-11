@@ -22,11 +22,20 @@
   <button id="go" disabled>話しかける</button>
 </p>
 <div id="out">モデルを読み込んでいます…</div>
+<h2>言葉を教える</h2>
+<p>教えた言葉は、このブラウザではすぐに使われます。あわせて「教材箱」へ送られ、
+みつきが確認したものは次回の学習で本当に覚えます。</p>
+<p>
+  <input type="text" id="teach" placeholder="例：ねこはまるい。まるいねこはかわいい。" maxlength="200">
+  <button id="teachBtn">教える</button>
+</p>
+<p class="note" id="taughtList"></p>
 <p class="note">生成は文字単位。文の続きを書くAIなので、質問に答えるというより「続きを紡ぐ」感じです。</p>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
 <script>
 let session = null, stoi = {}, itos = [];
 const BLOCK = 256;
+const GAS_URL = ''; // 教材箱GASのURL（デプロイ後に設定）
 async function init() {
   const vocab = await (await fetch('vocab.json')).json();
   itos = vocab.chars;
@@ -48,8 +57,14 @@ function sample(logits, recent, temperature = 0.9, repPenalty = 1.3) {
   for (let i = 0; i < v; i++) { r -= probs[i]; if (r <= 0) return i; }
   return v - 1;
 }
+function taughtText() {
+  try { return JSON.parse(localStorage.getItem('tiny-ai-taught') || '[]').join('\n'); }
+  catch { return ''; }
+}
 async function generate(prompt, maxNew = 200) {
-  let ids = [...prompt].filter(c => c in stoi).map(c => stoi[c]);
+  const taught = taughtText();
+  const context = (taught ? taught + '\n' : '') + prompt;
+  let ids = [...context].filter(c => c in stoi).map(c => stoi[c]);
   if (!ids.length) ids = [stoi['こ'] ?? 0];
   const out = document.getElementById('out');
   out.textContent = prompt;
@@ -72,6 +87,28 @@ document.getElementById('go').addEventListener('click', async () => {
   catch (e) { document.getElementById('out').textContent = 'エラー: ' + e.message; }
   btn.disabled = false;
 });
+function refreshTaught() {
+  const t = taughtText();
+  document.getElementById('taughtList').textContent =
+    t ? '教えた言葉：' + t.split('\n').join(' ／ ') : '';
+}
+document.getElementById('teachBtn').addEventListener('click', async () => {
+  const input = document.getElementById('teach');
+  const text = input.value.trim();
+  if (!text) return;
+  const list = JSON.parse(localStorage.getItem('tiny-ai-taught') || '[]');
+  list.push(text);
+  localStorage.setItem('tiny-ai-taught', JSON.stringify(list.slice(-20)));
+  input.value = '';
+  refreshTaught();
+  if (GAS_URL) {
+    try {
+      await fetch(GAS_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify({ text }) });
+    } catch (e) { /* 教材箱送信失敗はその場学習だけ有効 */ }
+  }
+});
+refreshTaught();
 init().catch(e => document.getElementById('out').textContent = '読み込みエラー: ' + e.message);
 </script>
 </body>
