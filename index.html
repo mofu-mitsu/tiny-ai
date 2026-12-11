@@ -179,8 +179,46 @@ function refreshName() {
 }
 document.getElementById('nameBtn').addEventListener('click', () => {
   localStorage.setItem('tiny-ai-name', document.getElementById('aiName').value.trim());
-  refreshName();
+  // まばたき: 2.5〜5秒ごとに一瞬目を閉じる（たまに長め・二回連続）
+(function blink() {
+  const img = document.getElementById('saaya');
+  const wait = 2500 + Math.random() * 2500;
+  setTimeout(() => {
+    img.src = 'saaya-blink.webp';
+    const closeTime = Math.random() < 0.15 ? 600 : 160;
+    setTimeout(() => {
+      img.src = 'saaya.webp';
+      if (Math.random() < 0.2) {
+        setTimeout(() => {
+          img.src = 'saaya-blink.webp';
+          setTimeout(() => { img.src = 'saaya.webp'; blink(); }, 160);
+        }, 220);
+      } else blink();
+    }, closeTime);
+  }, wait);
+})();
+new Image().src = 'saaya-blink.webp'; // 先読み
+refreshName();
 });
+// まばたき: 2.5〜5秒ごとに一瞬目を閉じる（たまに長め・二回連続）
+(function blink() {
+  const img = document.getElementById('saaya');
+  const wait = 2500 + Math.random() * 2500;
+  setTimeout(() => {
+    img.src = 'saaya-blink.webp';
+    const closeTime = Math.random() < 0.15 ? 600 : 160;
+    setTimeout(() => {
+      img.src = 'saaya.webp';
+      if (Math.random() < 0.2) {
+        setTimeout(() => {
+          img.src = 'saaya-blink.webp';
+          setTimeout(() => { img.src = 'saaya.webp'; blink(); }, 160);
+        }, 220);
+      } else blink();
+    }, closeTime);
+  }, wait);
+})();
+new Image().src = 'saaya-blink.webp'; // 先読み
 refreshName();
 refreshTaught();
   if (GAS_URL) {
@@ -233,8 +271,46 @@ function refreshName() {
 }
 document.getElementById('nameBtn').addEventListener('click', () => {
   localStorage.setItem('tiny-ai-name', document.getElementById('aiName').value.trim());
-  refreshName();
+  // まばたき: 2.5〜5秒ごとに一瞬目を閉じる（たまに長め・二回連続）
+(function blink() {
+  const img = document.getElementById('saaya');
+  const wait = 2500 + Math.random() * 2500;
+  setTimeout(() => {
+    img.src = 'saaya-blink.webp';
+    const closeTime = Math.random() < 0.15 ? 600 : 160;
+    setTimeout(() => {
+      img.src = 'saaya.webp';
+      if (Math.random() < 0.2) {
+        setTimeout(() => {
+          img.src = 'saaya-blink.webp';
+          setTimeout(() => { img.src = 'saaya.webp'; blink(); }, 160);
+        }, 220);
+      } else blink();
+    }, closeTime);
+  }, wait);
+})();
+new Image().src = 'saaya-blink.webp'; // 先読み
+refreshName();
 });
+// まばたき: 2.5〜5秒ごとに一瞬目を閉じる（たまに長め・二回連続）
+(function blink() {
+  const img = document.getElementById('saaya');
+  const wait = 2500 + Math.random() * 2500;
+  setTimeout(() => {
+    img.src = 'saaya-blink.webp';
+    const closeTime = Math.random() < 0.15 ? 600 : 160;
+    setTimeout(() => {
+      img.src = 'saaya.webp';
+      if (Math.random() < 0.2) {
+        setTimeout(() => {
+          img.src = 'saaya-blink.webp';
+          setTimeout(() => { img.src = 'saaya.webp'; blink(); }, 160);
+        }, 220);
+      } else blink();
+    }, closeTime);
+  }, wait);
+})();
+new Image().src = 'saaya-blink.webp'; // 先読み
 refreshName();
 refreshTaught();
 init().catch(e => document.getElementById('out').textContent = '読み込みエラー: ' + e.message);
