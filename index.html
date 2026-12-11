@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tiny-ai — ドクダミじゃない自作AI</title>
+<title>tiny-ai — みんなで育てるAI</title>
 <style>
   body { font-family: sans-serif; max-width: 640px; margin: 2em auto; padding: 0 1em; line-height: 1.7; }
   #out { white-space: pre-wrap; border: 1px solid #ccc; border-radius: 8px; padding: 1em; min-height: 8em; }
@@ -14,9 +14,11 @@
 </head>
 <body>
 <h1>tiny-ai</h1>
-<p>みつきの文章（note記事・とりの丘ストーリー・みりんてゃの記事など約91万字）で、
-ゼロから育てた小さいTransformerです。予防線も説教も知らない、ドクダミじゃないAI。
-あなたのブラウザの中で動いています。</p>
+<p><strong>みんなで育てるAI</strong></p>
+<p>約91万字の文章でゼロから育てた小さいTransformerです。
+予防線も説教も知らない、ドクダミじゃないAI。あなたのブラウザの中で動いています。</p>
+<p>この子の名前：<input type="text" id="aiName" maxlength="20" placeholder="名前をつけてあげてね">
+<button id="nameBtn">決定</button> <span id="nameShow"></span></p>
 <p>
   <input type="text" id="prompt" value="こんにちは" maxlength="50">
   <button id="go" disabled>話しかける</button>
@@ -24,12 +26,19 @@
 <div id="out">モデルを読み込んでいます…</div>
 <h2>言葉を教える</h2>
 <p>教えた言葉は、このブラウザではすぐに使われます。あわせて「教材箱」へ送られ、
-みつきが確認したものは次回の学習で本当に覚えます。</p>
+確認したものは次回の学習で本当に覚えます。</p>
 <p>
   <input type="text" id="teach" placeholder="例：ねこはまるい。まるいねこはかわいい。" maxlength="200">
   <button id="teachBtn">教える</button>
 </p>
 <p class="note" id="taughtList"></p>
+<h3>返し方を教える</h3>
+<p>「こう言われたら、こう返す」も教えられます。</p>
+<p>
+  <input type="text" id="teachQ" placeholder="言われたら（例：こんにちは）" maxlength="100">
+  <input type="text" id="teachA" placeholder="こう返す（例：こんにちは！）" maxlength="100">
+  <button id="teachPairBtn">教える</button>
+</p>
 <p class="note">生成は文字単位。文の続きを書くAIなので、質問に答えるというより「続きを紡ぐ」感じです。</p>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
 <script>
@@ -100,7 +109,35 @@ document.getElementById('teachBtn').addEventListener('click', async () => {
   list.push(text);
   localStorage.setItem('tiny-ai-taught', JSON.stringify(list.slice(-20)));
   input.value = '';
+  document.getElementById('teachPairBtn').addEventListener('click', async () => {
+  const q = document.getElementById('teachQ').value.trim();
+  const a = document.getElementById('teachA').value.trim();
+  if (!q || !a) return;
+  const text = '「' + q + '」\n「' + a + '」';
+  const list = JSON.parse(localStorage.getItem('tiny-ai-taught') || '[]');
+  list.push(text);
+  localStorage.setItem('tiny-ai-taught', JSON.stringify(list.slice(-20)));
+  document.getElementById('teachQ').value = '';
+  document.getElementById('teachA').value = '';
   refreshTaught();
+  if (GAS_URL) {
+    try {
+      await fetch(GAS_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify({ text }) });
+    } catch (e) {}
+  }
+});
+function refreshName() {
+  const n = localStorage.getItem('tiny-ai-name') || '';
+  document.getElementById('nameShow').textContent = n ? '「' + n + '」' : '';
+  if (n) document.getElementById('aiName').value = n;
+}
+document.getElementById('nameBtn').addEventListener('click', () => {
+  localStorage.setItem('tiny-ai-name', document.getElementById('aiName').value.trim());
+  refreshName();
+});
+refreshName();
+refreshTaught();
   if (GAS_URL) {
     try {
       await fetch(GAS_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
@@ -108,6 +145,34 @@ document.getElementById('teachBtn').addEventListener('click', async () => {
     } catch (e) { /* 教材箱送信失敗はその場学習だけ有効 */ }
   }
 });
+document.getElementById('teachPairBtn').addEventListener('click', async () => {
+  const q = document.getElementById('teachQ').value.trim();
+  const a = document.getElementById('teachA').value.trim();
+  if (!q || !a) return;
+  const text = '「' + q + '」\n「' + a + '」';
+  const list = JSON.parse(localStorage.getItem('tiny-ai-taught') || '[]');
+  list.push(text);
+  localStorage.setItem('tiny-ai-taught', JSON.stringify(list.slice(-20)));
+  document.getElementById('teachQ').value = '';
+  document.getElementById('teachA').value = '';
+  refreshTaught();
+  if (GAS_URL) {
+    try {
+      await fetch(GAS_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify({ text }) });
+    } catch (e) {}
+  }
+});
+function refreshName() {
+  const n = localStorage.getItem('tiny-ai-name') || '';
+  document.getElementById('nameShow').textContent = n ? '「' + n + '」' : '';
+  if (n) document.getElementById('aiName').value = n;
+}
+document.getElementById('nameBtn').addEventListener('click', () => {
+  localStorage.setItem('tiny-ai-name', document.getElementById('aiName').value.trim());
+  refreshName();
+});
+refreshName();
 refreshTaught();
 init().catch(e => document.getElementById('out').textContent = '読み込みエラー: ' + e.message);
 </script>
