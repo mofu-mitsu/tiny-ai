@@ -137,6 +137,7 @@
     max-height: 7.5em; padding: .45em .6em;
   }
   .talkBar { border-radius: 24px; align-items: flex-end; }
+  #go { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; flex: none; }
 </style>
 </head>
 <body>
@@ -168,8 +169,8 @@
   <div id="chat"><div class="msg ai"><img class="avatar" src="saaya.png" alt=""><div class="bubble" id="out">モデルを読み込んでいます…</div></div></div>
   </div>
   <div class="talkBar">
-    <textarea id="prompt" rows="1" maxlength="200" placeholder="入力する…" enterkeyhint="send"></textarea>
-    <button id="go" disabled>話しかける</button>
+    <textarea id="prompt" rows="1" maxlength="200" placeholder="入力する…" enterkeyhint="enter"></textarea>
+    <button id="go" disabled aria-label="送信" title="送信"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg></button>
   </div>
   <div id="learnArea" hidden>
   <details class="card" open>
@@ -298,9 +299,7 @@ async function talk() {
   btn.disabled = false;
 }
 $('go').addEventListener('click', talk);
-$('prompt').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); talk(); }
-});
+// Enterは改行。送信は送信ボタンから。
 $('prompt').addEventListener('input', () => {
   const t = $('prompt');
   t.style.height = 'auto';
