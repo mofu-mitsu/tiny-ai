@@ -338,19 +338,30 @@ function showMood() {
   if (d) d.textContent = '今の気分：' + label +
     '（快 ' + Math.round((mood.valence + 1) * 50) + ' / 元気 ' + Math.round(mood.energy * 100) + '）';
 }
-function updateMoodFromText(rawText) {
-  // 否定形は先に処理して、キーワード判定から外す
-  let text = rawText;
-  const negatedPos = ['嫌いじゃない','嫌いではない','悪くない','ダメじゃない','嫌じゃない'];
-  for (const w of negatedPos) if (text.includes(w)) { mood.valence += 0.08; text = text.split(w).join(''); }
-  const negatedNeg = ['好きじゃない','好きではない','嬉しくない','楽しくない'];
-  for (const w of negatedNeg) if (text.includes(w)) { mood.valence -= 0.08; text = text.split(w).join(''); }
-  const pos = ['ありがとう','すごい','かわいい','好き','嬉しい','楽しい','やった','できた','褒め','えらい','いいね'];
-  const neg = ['疲れた','悲しい','寂しい','つらい','嫌','だめ','失敗','怒','泣','痛い','風邪'];
-  for (const w of pos) if (text.includes(w)) mood.valence += 0.12;
-  for (const w of neg) if (text.includes(w)) mood.valence -= 0.08;
-  const seWords = ['キモ','きも','うざ','ウザ','死ね','バカ','ばか','アホ','クソ','くそ','ゴミ','消えろ','黙れ','うるさい','気持ち悪い','キショ','ダサ','ブス','デブ','ハゲ','チビ','雑魚','ざこ','弱い','使えない','役立たず'];
-  for (const w of seWords) if (text.includes(w)) mood.valence -= 0.25;
+let emotionModel = null;
+fetch('emotion-model.json').then(r => r.json()).then(m => { emotionModel = m; }).catch(() => {});
+function emotionValence(text) {
+  if (!emotionModel) return 0;
+  const t = '^' + text.trim() + '$';
+  const feats = [];
+  for (const n of [1, 2, 3]) for (let i = 0; i + n <= t.length; i++) feats.push(t.slice(i, i + n));
+  const scores = {};
+  for (const l of emotionModel.labels) {
+    let s = emotionModel.prior[l];
+    const table = emotionModel.logprob[l];
+    const def = emotionModel.default[l];
+    for (const f of feats) s += (f in table ? table[f] : def);
+    scores[l] = s;
+  }
+  const m = Math.max(...Object.values(scores));
+  const probs = {};
+  let z = 0;
+  for (const l of emotionModel.labels) { probs[l] = Math.exp(scores[l] - m); z += probs[l]; }
+  for (const l of emotionModel.labels) probs[l] /= z;
+  return probs.pos * 0.12 - probs.sad * 0.08 - probs.attack * 0.25;
+}
+function updateMoodFromText(text) {
+  mood.valence += emotionValence(text);
   mood.energy -= 0.02; // 話すと少し疲れる
   saveMood();
 }
