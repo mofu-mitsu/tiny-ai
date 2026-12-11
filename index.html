@@ -130,6 +130,7 @@
     box-shadow: none; min-height: 40px; padding: .4em 1.2em;
   }
   .modeBtn.active { background: linear-gradient(90deg, #f472b6, #ec4899); color: #fff; border-color: transparent; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -144,9 +145,8 @@
   <h1>SaayaAI</h1>
   <p class="sub">みんなで育てるAI</p>
   <div class="modes" role="tablist" aria-label="モード">
-    <button class="modeBtn" data-mode="chat">雑談</button>
-    <button class="modeBtn" data-mode="type">類型の話</button>
-    <button class="modeBtn" data-mode="free">自由</button>
+    <button class="modeBtn" data-mode="chat">チャットモード</button>
+    <button class="modeBtn" data-mode="learn">学習モード</button>
   </div>
   <img id="saaya" src="saaya.png" alt="SaayaAI">
   <p class="desc">約91万字の文章でゼロから育てた小さいTransformerです。<br>予防線も説教も知らない、ドクダミじゃないAI。あなたのブラウザの中で動いています。</p>
@@ -158,12 +158,15 @@
   </div>
 </header>
 <main>
+  <div id="chatArea">
   <div id="chat"><div class="msg ai"><img class="avatar" src="saaya.png" alt=""><div class="bubble" id="out">モデルを読み込んでいます…</div></div></div>
+  </div>
   <div class="talkBar">
     <input type="text" id="prompt" value="こんにちは" maxlength="50" enterkeyhint="send">
     <button id="go" disabled>話しかける</button>
   </div>
-  <details class="card">
+  <div id="learnArea" hidden>
+  <details class="card" open>
     <summary>言葉を教える</summary>
     <p>教えた言葉は、このブラウザではすぐに使われます。あわせて「教材箱」へ送られ、確認したものは次回の学習で本当に覚えます。</p>
     <div class="row">
@@ -189,6 +192,7 @@
       <button id="teachPairBtn">教える</button>
     </div>
   </details>
+  </div>
   <p class="note">生成は文字単位。文の続きを書くAIなので、質問に答えるというより「続きを紡ぐ」感じです。</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
@@ -197,15 +201,13 @@ let session = null, stoi = {}, itos = [];
 const BLOCK = 256;
 const GAS_URL = ''; // 教材箱GASのURL（デプロイ後に設定）
 const $ = id => document.getElementById(id);
-const MODES = {
-  chat: { prefix: '今日はいい天気だね。\n', temperature: 0.85 },
-  type: { prefix: 'ソシオニクスとMBTIの話をしよう。\n', temperature: 0.9 },
-  free: { prefix: '', temperature: 1.1 },
-};
-let mode = localStorage.getItem('tiny-ai-mode') || 'chat';
+let mode = localStorage.getItem('tiny-ai-mode') === 'learn' ? 'learn' : 'chat';
 function refreshMode() {
   document.querySelectorAll('.modeBtn').forEach(b =>
     b.classList.toggle('active', b.dataset.mode === mode));
+  $('chatArea').hidden = mode !== 'chat';
+  document.querySelector('.talkBar').hidden = mode !== 'chat';
+  $('learnArea').hidden = mode !== 'learn';
 }
 document.querySelectorAll('.modeBtn').forEach(b =>
   b.addEventListener('click', () => {
@@ -241,7 +243,7 @@ function taughtText() {
 }
 async function generate(prompt, maxNew = 200) {
   const taught = taughtText();
-  const context = MODES[mode].prefix + (taught ? taught + '\n' : '') + prompt;
+  const context = (taught ? taught + '\n' : '') + prompt;
   let ids = [...context].filter(c => c in stoi).map(c => stoi[c]);
   if (!ids.length) ids = [stoi['こ'] ?? 0];
   const chat = $('chat');
@@ -265,7 +267,7 @@ async function generate(prompt, maxNew = 200) {
     const logits = res.logits.data;
     const V = itos.length;
     const last = logits.slice((ctx.length - 1) * V, ctx.length * V);
-    const next = sample(last, ids.slice(-40), MODES[mode].temperature);
+    const next = sample(last, ids.slice(-40));
     ids.push(next);
     if (!started) { out.textContent = ''; started = true; }
     out.textContent += itos[next];
