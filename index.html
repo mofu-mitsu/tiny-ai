@@ -17,12 +17,23 @@
   input[type=text] { width: 70%; padding: .5em; font-size: 1em; }
   button { padding: .5em 1.2em; font-size: 1em; }
   .note { color: #666; font-size: .9em; }
+  #saaya { max-width: 280px; width: 100%; transform-origin: 50% 90%;
+           animation: idle 3s ease-in-out infinite; }
+  #saaya.talking { animation: talking .45s ease-in-out infinite; }
+  @keyframes idle {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-4px) rotate(-1deg); }
+  }
+  @keyframes talking {
+    0%,100% { transform: translateY(0) rotate(-2deg) scale(1); }
+    50% { transform: translateY(-8px) rotate(2deg) scale(1.02); }
+  }
 </style>
 </head>
 <body>
 <h1>SaayaAI</h1>
 <p><strong>みんなで育てるAI</strong></p>
-<p><img src="saaya.webp" alt="SaayaAI" style="max-width:280px;width:100%"></p>
+<p><img id="saaya" src="saaya.webp" alt="SaayaAI"></p>
 <p>約91万字の文章でゼロから育てた小さいTransformerです。
 予防線も説教も知らない、ドクダミじゃないAI。あなたのブラウザの中で動いています。</p>
 <p>この子の名前：<input type="text" id="aiName" maxlength="20" placeholder="名前をつけてあげてね">
@@ -91,6 +102,7 @@ async function generate(prompt, maxNew = 200) {
   if (!ids.length) ids = [stoi['こ'] ?? 0];
   const out = document.getElementById('out');
   out.textContent = prompt;
+  document.getElementById('saaya').classList.add('talking');
   for (let n = 0; n < maxNew; n++) {
     const ctx = ids.slice(-BLOCK);
     const input = new ort.Tensor('int64', BigInt64Array.from(ctx.map(BigInt)), [1, ctx.length]);
@@ -102,6 +114,7 @@ async function generate(prompt, maxNew = 200) {
     ids.push(next);
     out.textContent += itos[next];
   }
+  document.getElementById('saaya').classList.remove('talking');
 }
 document.getElementById('go').addEventListener('click', async () => {
   const btn = document.getElementById('go');
