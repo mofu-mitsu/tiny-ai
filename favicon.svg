@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path d="M10 26 L8 6 L26 16 Z" fill="#f9a8d4" stroke="#db2777" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M54 26 L56 6 L38 16 Z" fill="#f9a8d4" stroke="#db2777" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="6" y="16" width="52" height="44" rx="14" fill="#fbcfe8" stroke="#db2777" stroke-width="3"/>
+  <text x="32" y="49" font-size="30" font-weight="bold" text-anchor="middle" fill="#9d174d" font-family="sans-serif">さ</text>
+</svg>
