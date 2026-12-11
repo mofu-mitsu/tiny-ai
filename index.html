@@ -342,6 +342,8 @@ function updateMoodFromText(text) {
   const neg = ['疲れた','悲しい','寂しい','つらい','嫌','だめ','失敗','怒','泣','痛い','風邪'];
   for (const w of pos) if (text.includes(w)) mood.valence += 0.12;
   for (const w of neg) if (text.includes(w)) mood.valence -= 0.08;
+  const seWords = ['キモ','きも','うざ','ウザ','死ね','バカ','ばか','アホ','クソ','くそ','ゴミ','消えろ','黙れ','うるさい','気持ち悪い','キショ','ダサ','ブス','デブ','ハゲ','チビ','雑魚','ざこ','弱い','使えない','役立たず'];
+  for (const w of seWords) if (text.includes(w)) mood.valence -= 0.25;
   mood.energy -= 0.02; // 話すと少し疲れる
   saveMood();
 }
