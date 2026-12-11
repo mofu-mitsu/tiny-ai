@@ -131,6 +131,12 @@
   }
   .modeBtn.active { background: linear-gradient(90deg, #f472b6, #ec4899); color: #fff; border-color: transparent; }
   [hidden] { display: none !important; }
+  .talkBar textarea {
+    flex: 1; border: none; outline: none; resize: none; background: transparent;
+    font-family: inherit; font-size: 1em; color: #5b3a4a; line-height: 1.5;
+    max-height: 7.5em; padding: .45em .6em;
+  }
+  .talkBar { border-radius: 24px; align-items: flex-end; }
 </style>
 </head>
 <body>
@@ -162,7 +168,7 @@
   <div id="chat"><div class="msg ai"><img class="avatar" src="saaya.png" alt=""><div class="bubble" id="out">モデルを読み込んでいます…</div></div></div>
   </div>
   <div class="talkBar">
-    <input type="text" id="prompt" value="こんにちは" maxlength="50" enterkeyhint="send">
+    <textarea id="prompt" rows="1" maxlength="200" placeholder="入力する…" enterkeyhint="send"></textarea>
     <button id="go" disabled>話しかける</button>
   </div>
   <div id="learnArea" hidden>
@@ -278,8 +284,9 @@ async function talk() {
   const btn = $('go');
   if (btn.disabled) return;
   btn.disabled = true;
-  const text = $('prompt').value || 'こんにちは';
+  const text = $('prompt').value.trim() || 'こんにちは';
   $('prompt').value = '';
+  $('prompt').style.height = 'auto';
   try { await generate(text); }
   catch (e) {
     const m = document.createElement('div');
@@ -291,7 +298,14 @@ async function talk() {
   btn.disabled = false;
 }
 $('go').addEventListener('click', talk);
-$('prompt').addEventListener('keydown', e => { if (e.key === 'Enter') talk(); });
+$('prompt').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); talk(); }
+});
+$('prompt').addEventListener('input', () => {
+  const t = $('prompt');
+  t.style.height = 'auto';
+  t.style.height = t.scrollHeight + 'px';
+});
 function refreshTaught() {
   const t = taughtText();
   $('taughtList').textContent = t ? '教えた言葉：' + t.split('\n').join(' ／ ') : '';
