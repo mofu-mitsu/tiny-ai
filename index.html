@@ -102,6 +102,28 @@
   .row input { flex: 1 1 160px; }
   button { min-height: 44px; }
   input[type=text] { min-height: 44px; }
+  #chat { display: flex; flex-direction: column; gap: .8em; margin-top: 1em; }
+  .msg { display: flex; gap: .5em; align-items: flex-end; }
+  .msg.user { flex-direction: row-reverse; }
+  .msg .avatar { width: 40px; height: 40px; object-fit: contain; flex: none; }
+  .bubble {
+    max-width: 78%; padding: .7em 1em; border-radius: 18px;
+    white-space: pre-wrap; word-break: break-word; line-height: 1.65;
+    box-shadow: 0 3px 10px rgba(236,72,153,.12);
+  }
+  .msg.ai .bubble { background: #fff; border: 2px solid #fbcfe8; border-bottom-left-radius: 6px; }
+  .msg.user .bubble { background: linear-gradient(135deg, #f472b6, #ec4899); color: #fff; border-bottom-right-radius: 6px; }
+  .typing { display: inline-flex; gap: 4px; padding: .2em 0; }
+  .typing span {
+    width: 8px; height: 8px; border-radius: 50%; background: #f472b6;
+    animation: blinkdot 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blinkdot {
+    0%, 60%, 100% { opacity: .25; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-3px); }
+  }
 </style>
 </head>
 <body>
@@ -125,7 +147,7 @@
   </div>
 </header>
 <main>
-  <div id="out">モデルを読み込んでいます…</div>
+  <div id="chat"><div class="msg ai"><img class="avatar" src="saaya.png" alt=""><div class="bubble" id="out">モデルを読み込んでいます…</div></div></div>
   <div class="talkBar">
     <input type="text" id="prompt" value="こんにちは" maxlength="50" enterkeyhint="send">
     <button id="go" disabled>話しかける</button>
@@ -194,8 +216,19 @@ async function generate(prompt, maxNew = 200) {
   const context = (taught ? taught + '\n' : '') + prompt;
   let ids = [...context].filter(c => c in stoi).map(c => stoi[c]);
   if (!ids.length) ids = [stoi['こ'] ?? 0];
-  const out = $('out');
-  out.textContent = prompt;
+  const chat = $('chat');
+  const userMsg = document.createElement('div');
+  userMsg.className = 'msg user';
+  userMsg.innerHTML = '<div class="bubble"></div>';
+  userMsg.querySelector('.bubble').textContent = prompt;
+  chat.appendChild(userMsg);
+  const aiMsg = document.createElement('div');
+  aiMsg.className = 'msg ai';
+  aiMsg.innerHTML = '<img class="avatar" src="saaya.png" alt=""><div class="bubble"><span class="typing"><span></span><span></span><span></span></span></div>';
+  chat.appendChild(aiMsg);
+  const out = aiMsg.querySelector('.bubble');
+  aiMsg.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  let started = false;
   $('saaya').classList.add('talking');
   for (let n = 0; n < maxNew; n++) {
     const ctx = ids.slice(-BLOCK);
@@ -206,6 +239,7 @@ async function generate(prompt, maxNew = 200) {
     const last = logits.slice((ctx.length - 1) * V, ctx.length * V);
     const next = sample(last, ids.slice(-40));
     ids.push(next);
+    if (!started) { out.textContent = ''; started = true; }
     out.textContent += itos[next];
   }
   $('saaya').classList.remove('talking');
@@ -214,8 +248,16 @@ async function talk() {
   const btn = $('go');
   if (btn.disabled) return;
   btn.disabled = true;
-  try { await generate($('prompt').value || 'こんにちは'); }
-  catch (e) { $('out').textContent = 'エラー: ' + e.message; }
+  const text = $('prompt').value || 'こんにちは';
+  $('prompt').value = '';
+  try { await generate(text); }
+  catch (e) {
+    const m = document.createElement('div');
+    m.className = 'msg ai';
+    m.innerHTML = '<img class="avatar" src="saaya.png" alt=""><div class="bubble"></div>';
+    m.querySelector('.bubble').textContent = 'エラー: ' + e.message;
+    $('chat').appendChild(m);
+  }
   btn.disabled = false;
 }
 $('go').addEventListener('click', talk);
