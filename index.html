@@ -91,7 +91,7 @@
 
 <h1>SaayaAI</h1>
 <p><strong>みんなで育てるAI</strong></p>
-<p><img id="saaya" src="saaya.webp" alt="SaayaAI"></p>
+<p><img id="saaya" src="saaya.png" alt="SaayaAI"></p>
 <p>約91万字の文章でゼロから育てた小さいTransformerです。
 予防線も説教も知らない、ドクダミじゃないAI。あなたのブラウザの中で動いています。</p>
 <p>この子の名前：<input type="text" id="aiName" maxlength="20" placeholder="名前をつけてあげてね">
@@ -242,20 +242,20 @@ document.getElementById('nameBtn').addEventListener('click', () => {
   const img = document.getElementById('saaya');
   const wait = 2500 + Math.random() * 2500;
   setTimeout(() => {
-    img.src = 'saaya-blink.webp';
+    img.src = 'saaya-blink.png';
     const closeTime = Math.random() < 0.15 ? 600 : 160;
     setTimeout(() => {
-      img.src = 'saaya.webp';
+      img.src = 'saaya.png';
       if (Math.random() < 0.2) {
         setTimeout(() => {
-          img.src = 'saaya-blink.webp';
-          setTimeout(() => { img.src = 'saaya.webp'; blink(); }, 160);
+          img.src = 'saaya-blink.png';
+          setTimeout(() => { img.src = 'saaya.png'; blink(); }, 160);
         }, 220);
       } else blink();
     }, closeTime);
   }, wait);
 })();
-new Image().src = 'saaya-blink.webp'; // 先読み
+new Image().src = 'saaya-blink.png'; // 先読み
 refreshName();
 });
 // まばたき: 2.5〜5秒ごとに一瞬目を閉じる（たまに長め・二回連続）
@@ -263,20 +263,20 @@ refreshName();
   const img = document.getElementById('saaya');
   const wait = 2500 + Math.random() * 2500;
   setTimeout(() => {
-    img.src = 'saaya-blink.webp';
+    img.src = 'saaya-blink.png';
     const closeTime = Math.random() < 0.15 ? 600 : 160;
     setTimeout(() => {
-      img.src = 'saaya.webp';
+      img.src = 'saaya.png';
       if (Math.random() < 0.2) {
         setTimeout(() => {
-          img.src = 'saaya-blink.webp';
-          setTimeout(() => { img.src = 'saaya.webp'; blink(); }, 160);
+          img.src = 'saaya-blink.png';
+          setTimeout(() => { img.src = 'saaya.png'; blink(); }, 160);
         }, 220);
       } else blink();
     }, closeTime);
   }, wait);
 })();
-new Image().src = 'saaya-blink.webp'; // 先読み
+new Image().src = 'saaya-blink.png'; // 先読み
 refreshName();
 refreshTaught();
   if (GAS_URL) {
@@ -334,20 +334,20 @@ document.getElementById('nameBtn').addEventListener('click', () => {
   const img = document.getElementById('saaya');
   const wait = 2500 + Math.random() * 2500;
   setTimeout(() => {
-    img.src = 'saaya-blink.webp';
+    img.src = 'saaya-blink.png';
     const closeTime = Math.random() < 0.15 ? 600 : 160;
     setTimeout(() => {
-      img.src = 'saaya.webp';
+      img.src = 'saaya.png';
       if (Math.random() < 0.2) {
         setTimeout(() => {
-          img.src = 'saaya-blink.webp';
-          setTimeout(() => { img.src = 'saaya.webp'; blink(); }, 160);
+          img.src = 'saaya-blink.png';
+          setTimeout(() => { img.src = 'saaya.png'; blink(); }, 160);
         }, 220);
       } else blink();
     }, closeTime);
   }, wait);
 })();
-new Image().src = 'saaya-blink.webp'; // 先読み
+new Image().src = 'saaya-blink.png'; // 先読み
 refreshName();
 });
 // まばたき: 2.5〜5秒ごとに一瞬目を閉じる（たまに長め・二回連続）
@@ -355,20 +355,20 @@ refreshName();
   const img = document.getElementById('saaya');
   const wait = 2500 + Math.random() * 2500;
   setTimeout(() => {
-    img.src = 'saaya-blink.webp';
+    img.src = 'saaya-blink.png';
     const closeTime = Math.random() < 0.15 ? 600 : 160;
     setTimeout(() => {
-      img.src = 'saaya.webp';
+      img.src = 'saaya.png';
       if (Math.random() < 0.2) {
         setTimeout(() => {
-          img.src = 'saaya-blink.webp';
-          setTimeout(() => { img.src = 'saaya.webp'; blink(); }, 160);
+          img.src = 'saaya-blink.png';
+          setTimeout(() => { img.src = 'saaya.png'; blink(); }, 160);
         }, 220);
       } else blink();
     }, closeTime);
   }, wait);
 })();
-new Image().src = 'saaya-blink.webp'; // 先読み
+new Image().src = 'saaya-blink.png'; // 先読み
 refreshName();
 refreshTaught();
 init().catch(e => document.getElementById('out').textContent = '読み込みエラー: ' + e.message);
