@@ -502,7 +502,7 @@ async function talk() {
       const m = document.createElement('div');
       m.className = 'msg ai';
       m.innerHTML = '<img class="avatar" src="saaya.png" alt=""><div class="bubble"></div>';
-      m.querySelector('.bubble').textContent = 'エラー: ' + e.message;
+      m.querySelector('.bubble').textContent = 'エラー: ' + ((e && e.message) || String(e));
       $('chat').appendChild(m);
     }
   }
